@@ -119,3 +119,5 @@ button:focus-visible{outline-offset:4px}
 .stage.winner-tracking .winner-led{visibility:hidden}
 @media(prefers-reduced-motion:reduce){.stage .led{transition:none}}
 .stage .led:not(.winner-led){translate:var(--category-reframe,0) 0}
+
+.fiction .nominee>img.avatar{object-fit:contain;object-position:center;background:#696460}

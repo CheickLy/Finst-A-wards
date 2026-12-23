@@ -46,13 +46,6 @@ const renderLandingBrand = (() => {
     document.querySelector('.mast .public-links')?.remove();
     document.body.classList.toggle('fa-ui',!!program)
     document.body.classList.toggle('host-page',host)
-    if(!active && !program){
-      if(nav?.firstElementChild){
-        nav.textContent='(A)';
-        nav.parentElement.removeAttribute('aria-label');
-      }
-      return;
-    }
     if(active)stopFlashes=mountLanding();
     const lineup=!!app.querySelector('.line-body')
     if(host||lineup||app.querySelector('.casting'))drawHostWings(app.querySelector('.fa-wings'));
@@ -64,8 +57,8 @@ const renderLandingBrand = (() => {
         c.fillStyle='#ffdb8a';c.fillRect(x,y,1,1)
       }
     }
-    const hero=document.querySelector('.hero h1 em');
-    const scope=hero || program
+    const hero=app.querySelector('.hero h1 em, .opening-title h2 .gold');
+    const scope=hero || program || app.querySelector(".show")
     if(!scope || !nav || !document.fonts)return;
     try{
       const faces=await document.fonts.load('550 56px "Lobby Bodoni"','(A)');

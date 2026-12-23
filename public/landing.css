@@ -93,7 +93,7 @@ button:is(.fa-primary,.fa-next)::after{
 .landing .hero h1{font:550 7.42vw/1.26 var(--fa-display);white-space:nowrap;letter-spacing:-.052em;margin:12px 0 16px}
 .landing .hero h1 em{font-style:normal}
 :is(.landing,.fa-ui) :is(.logo .gold,.hero h1 em){font-weight:inherit;letter-spacing:normal;margin-inline:.015em}
-:is(.landing,.fa-ui) :is(.logo,.hero h1) canvas{height:1.25em;vertical-align:-.25em;image-rendering:pixelated}
+.mast .logo canvas,.landing .hero h1 canvas,.opening-title h2 canvas{height:1.25em;vertical-align:-.25em;image-rendering:pixelated}
 .landing .hero .tagline{font:500 2.18vw/1.32 var(--fa-display);letter-spacing:-.03em;color:var(--fa-ivory);max-width:none;margin:0 0 12px}
 .landing .hero .description{color:#e1d1d8;font:400 clamp(15px,1.24vw,23px)/1.55 var(--fa-body);max-width:47vw;text-wrap:pretty}
 .festival{display:flex;gap:9px;align-items:center}
@@ -338,3 +338,10 @@ dialog.fa-invite{
  .fa-ui .host-actions button{min-height:46px;font-size:15px;padding:10px 16px}
  .fa-ui footer{font-size:8px}
 }
+
+body:has(#app .show) .mast .logo,.opening-title h2{
+  font-family:"Lobby Bodoni",Georgia,serif;color:#fff8eb;letter-spacing:-.052em;
+  font-weight:550;line-height:1.26;white-space:nowrap;
+}
+body:has(#app .show) .mast .logo{align-items:baseline;font-weight:600;letter-spacing:-.043em}
+body:has(#app .show) .mast .logo .gold,.opening-title h2 .gold{letter-spacing:normal;margin-inline:.015em}

@@ -8,8 +8,16 @@ const categories = [
   ['Comeback of the Year', 'Disappeared, then returned with a legendary post', 'Disappeared for three months and came back with a photo dump.'],
   ['Finsta MVP', 'The host’s pick for mutual of the year', 'Made the group chat worth keeping unmuted.']
 ];
+// Shared by the sample show, its recap and both PNG exports.
+const demoAvatar='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 100 100">
+  <rect width="100" height="100" fill="#696460"/>
+  <g fill="#d4d0cb">
+    <circle cx="50" cy="35" r="15"/>
+    <path d="M18 81c0-16 14-26 32-26s32 10 32 26c-15 9-49 9-64 0Z"/>
+  </g>
+</svg>`)
 const fictional = ['Maya Rao', 'Mateo Cruz', 'Zora Bell', 'Jin Park', 'Kai West', 'Nina Vale'].map((name,i) => ({
-  name, handle: ['mayas.outtakes','mateoafterdark','zoragoesoff','jin.jpg','kaifromcomments','ninavault'][i], photo: 'assets/cast'+i+'.webp'
+  name, handle: ['mayas.outtakes','mateoafterdark','zoragoesoff','jin.jpg','kaifromcomments','ninavault'][i], photo: demoAvatar
 }));
 const files = {lobby:pixelFiles.lobby, statuette:pixelFiles.trophy};
 const handle = value => value.trim().replace(/^@/,'').toLowerCase();
@@ -90,7 +98,7 @@ const persist = () => {
 };
 const initials = p => (p.name || p.handle || '?').trim().split(/\s+/).slice(0,2).map(word=>word[0]).join('').toUpperCase();
 function avatar(p, pixel=false) {
-  if(p.photo&&pixel) return '<canvas class="avatar pixel-face" width="60" height="60" data-photo="'+safe(p.photo)+'" aria-hidden="true"></canvas>';
+  if(p.photo&&pixel&&p.photo!==demoAvatar) return '<canvas class="avatar pixel-face" width="60" height="60" data-photo="'+safe(p.photo)+'" aria-hidden="true"></canvas>';
   return p.photo
     ? '<img class="avatar" src="'+safe(p.photo)+'" alt="">'
     : '<span aria-hidden="true" class="avatar">'+safe(initials(p))+'</span>';
@@ -181,7 +189,7 @@ function ceremony() {
   const p = show.people[a.winner];
   let scene, actions;
   if(view==='intro') {
-    scene=shot('Continuous glide down the auditorium aisle')+room+'<div class="opening-title"><div class="micro">Now presenting</div><h2>'+title+'</h2></div>';
+    scene=shot('Continuous glide down the auditorium aisle')+room+'<div class="opening-title"><div class="micro">Now presenting</div><h2>Finst<span class="gold">(A)</span>wards</h2></div>';
     actions=button('skip','Skip Intro',true);
   } else if(view==='nominees') {
     scene=shot('And the nominees are')+'<div class="nominee-wall '+'count-'+a.nominees.length+'">'+a.nominees.map(id=>{
@@ -410,7 +418,9 @@ async function download(index) {
   ctx.fillStyle='#6d3442';ctx.fillRect(383,523,314,314);
   let photo;
   if(p.photo) try{photo=await imageFrom(p.photo);}catch{}
-  if(photo){
+  if(photo&&p.photo===demoAvatar){
+    ctx.drawImage(photo,383,523,314,314);
+  } else if(photo){
     const tile=pixelPortrait(p.photo);
     if(!tile.ready) await new Promise(resolve=>{
       const prior=tile.update;
