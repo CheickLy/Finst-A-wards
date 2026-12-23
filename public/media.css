@@ -1,0 +1,24 @@
+#scan-open{color:var(--gold);margin-bottom:12px;width:100%;text-align:left}
+#scan{width:min(95vw,620px);max-height:90dvh;color:var(--ink);background:linear-gradient(145deg,#301724,#160f17);padding:clamp(14px,4vw,26px);border:1px solid var(--line);border-radius:16px;overscroll-behavior:contain}
+#scan::backdrop{background:#09050bce}
+#scan>.row{justify-content:space-between}
+#scan h3{font-size:30px;line-height:1.12;margin-top:14px}
+#scan p,#scan small{color:var(--muted);font-size:13px}
+#scan #scan-status{color:var(--gold);overflow-wrap:anywhere}
+#scan progress,#scan #confirm-rows{width:100%;margin-top:12px;accent-color:var(--gold)}
+#scan .field{grid-template-columns:minmax(0,1fr)}
+#scan input{min-width:0}
+#scan details,#approve{margin-top:18px;padding-top:15px;border-top:1px solid var(--line)}
+.candidate{display:grid;grid-template-columns:22px 54px minmax(0,1fr);gap:8px;align-items:center;padding-block:12px;border-top:1px solid var(--line)}
+.candidate .sample{max-width:100%;height:46px;object-fit:contain;display:block}
+.candidate input:not([type=checkbox]){margin-top:5px;min-height:38px;padding:6px;font-size:16px}
+#review-rows .row{justify-content:space-between;font-size:13px}
+#scan button{padding-inline:12px}
+#scan .candidate>div{min-width:0;overflow-wrap:anywhere}
+#scan .candidate .source{display:block;font-size:11px}
+#scan #review-find{margin-bottom:16px}
+#scan #review-rows{overflow-wrap:anywhere}
+#scan .candidate input[aria-label]{font-size:16px}
+#scan .candidate input[aria-label="Username"]{font-weight:bold}
+#scan .candidate .sample{object-position:left}
+#approve label{overflow-wrap:anywhere}
