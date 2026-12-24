@@ -121,3 +121,9 @@ button:focus-visible{outline-offset:4px}
 .stage .led:not(.winner-led){translate:var(--category-reframe,0) 0}
 
 .fiction .nominee>img.avatar{object-fit:contain;object-position:center;background:#696460}
+
+.story-preview{max-width:96vw;max-height:96dvh;padding:12px;background:#21151f;border:1px solid #d9b878}
+.story-preview::backdrop{background:#100d12e6}
+.story-preview img{display:block;max-height:calc(94dvh - 104px);max-width:85vw;margin:auto}
+.story-preview .row{justify-content:center;margin-top:10px}
+.recap [data-action^="preview-story"]{margin:0 6px 6px 0}

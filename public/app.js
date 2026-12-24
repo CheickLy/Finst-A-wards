@@ -184,7 +184,7 @@ const illustrated = label => {
 const shot = phase => '<div class="stage" aria-label="'+phase+'">';
 const controls = () => '<div class="showbar"><span class="micro">'+(show.demo?'Fictional demo':'Private ceremony')+' · '+(view==='recap'?'Finale':view==='intro'?'Opening shot':'Award '+(round+1)+' / '+show.awards.length)+'</span><div class="row"><button type="button" data-action="mute" aria-pressed="'+muted+'">'+(muted?'Sound Off':'Sound On')+'</button><button type="button" data-action="motion" aria-pressed="'+reduce+'">Reduced Motion '+(reduce?'On':'Off')+'</button>'+button('exit','Exit')+'</div></div>';
 function ceremony() {
-  if (view==='recap') return '<section class="show">'+controls()+'<div class="eyebrow">The final bow</div><h2 tabindex="-1">All Winners</h2><p class="sub">Save all six winners together or choose individual Story cards.</p><div class="row story-tools">'+button('share','Share to Story',true)+button('save-all','↓ Save results PNG')+button('replay','↻ Replay Ceremony')+'</div><p class="status" id="story-status" role="status">Preparing your 9:16 Story…</p><div class="recap">'+show.awards.map((a,i)=>'<article class="card"><div class="kicker">Winner</div><h3>'+safe(a.label)+'</h3>'+broadcastProfile(show.people[a.winner],true)+'<p>'+safe(a.stat)+'</p>'+button('download:'+i,'↓ Download Story Card',true)+'</article>').join('')+'</div>'+note+'</section>';
+  if (view==='recap') return '<section class="show">'+controls()+'<div class="eyebrow">The final bow</div><h2 tabindex="-1">All Winners</h2><p class="sub">Save all six winners together or choose individual Story cards.</p><div class="row story-tools">'+button('share','Share to Story',true)+button('preview-story:all','Preview all')+button('save-all','↓ Save results PNG')+button('replay','↻ Replay Ceremony')+'</div><p class="status" id="story-status" role="status">Preparing your 9:16 Story…</p><div class="recap">'+show.awards.map((a,i)=>'<article class="card"><div class="kicker">Winner</div><h3>'+safe(a.label)+'</h3>'+broadcastProfile(show.people[a.winner],true)+'<p>'+safe(a.stat)+'</p>'+button('preview-story:'+i,'Preview')+button('download:'+i,'↓ Download Story Card',true)+'</article>').join('')+'</div>'+note+'</section>';
   const a = show.awards[round];
   const p = show.people[a.winner];
   let scene, actions;
@@ -242,6 +242,7 @@ function go(next, scroll=true) {
     URL.revokeObjectURL(hostPhotoUrl);
     hostPhotoUrl='';
   }
+  if(view==='recap')clearStories();
   view=next;
   saveCeremony();
   if(next==='intro') introStarted=performance.now();
@@ -364,104 +365,6 @@ function applause() {
     cueSource.start();
   } catch {}
 }
-function wrap(ctx,value,width) {
-  const lines=[];
-  for(const paragraph of String(value).split('\n')) {
-    let line='';
-    for(const word of paragraph.split(/\s+/)) {
-      const candidate=(line+' '+word).trim();
-      if(ctx.measureText(candidate).width<=width){line=candidate;continue;}
-      if(line) lines.push(line);
-      line='';
-      for(const char of word) {
-        if(ctx.measureText(line+char).width>width){lines.push(line);line='';}
-        line+=char;
-      }
-    }
-    lines.push(line);
-  }
-  return lines;
-}
-function storyText(ctx,value,font,y,lineHeight,width=890) {
-  ctx.font=font;
-  for(const line of wrap(ctx,value,width)){
-    ctx.fillText(line,540,y);
-    y+=lineHeight;
-  }
-  return y;
-}
-async function download(index) {
-  const a=show.awards[index], p=show.people[a.winner];
-  const canvas=document.createElement('canvas');
-  canvas.width=1080; canvas.height=1920;
-  const ctx=canvas.getContext('2d');
-  const bg=ctx.createLinearGradient(0,0,1080,1920);
-  bg.addColorStop(0,'#10090e');bg.addColorStop(.46,'#542333');bg.addColorStop(1,'#10090e');
-  ctx.fillStyle=bg;ctx.fillRect(0,0,1080,1920);
-  try{
-    const scene=document.createElement('canvas');
-    scene.width=270;scene.height=190;
-    drawAuditorium(scene,.12,'story',0);
-    ctx.globalAlpha=.37;
-    ctx.imageSmoothingEnabled=false;
-    ctx.drawImage(scene,0,1160,1080,760);
-    ctx.globalAlpha=1;
-  } catch {}
-  ctx.strokeStyle='#d6a770';ctx.lineWidth=3;
-  ctx.strokeRect(40,40,1000,1840);ctx.strokeRect(56,56,968,1808);
-  ctx.textAlign='center';ctx.fillStyle='#f3d59d';
-  storyText(ctx,title,'68px Georgia',187,70);
-  storyText(ctx,'✦   W I N N E R   ✦','bold 28px system-ui',260,35);
-  storyText(ctx,a.label,'59px Georgia',335,63);
-  ctx.save();
-  ctx.beginPath();ctx.arc(540,680,157,0,Math.PI*2);ctx.clip();
-  ctx.fillStyle='#6d3442';ctx.fillRect(383,523,314,314);
-  let photo;
-  if(p.photo) try{photo=await imageFrom(p.photo);}catch{}
-  if(photo&&p.photo===demoAvatar){
-    ctx.drawImage(photo,383,523,314,314);
-  } else if(photo){
-    const tile=pixelPortrait(p.photo);
-    if(!tile.ready) await new Promise(resolve=>{
-      const prior=tile.update;
-      tile.update=()=>{prior?.();resolve();};
-    });
-    if(tile.ready){
-      ctx.imageSmoothingEnabled=false;
-      ctx.drawImage(tile.canvas,383,523,314,314);
-    } else {
-      ctx.drawImage(photo,383,523,314,314);
-    }
-  } else {
-    ctx.fillStyle='#f3d59d';ctx.font='italic 100px Georgia';ctx.fillText(initials(p),540,715);
-  }
-  ctx.restore();
-  ctx.beginPath();ctx.arc(540,680,160,0,Math.PI*2);ctx.stroke();
-  ctx.fillStyle='#fff1e1';
-  let y=storyText(ctx,p.name || p.handle,'74px Georgia',940,79);
-  ctx.fillStyle='#f3d59d';
-  y=storyText(ctx,'@'+p.handle,'34px system-ui',y-17,56);
-  ctx.fillStyle='#fff1e1';
-  storyText(ctx,a.stat,'42px system-ui',y+18,56,870);
-  try {
-    const trophy=await imageFrom(files.statuette);
-    const scale=Math.min(330/trophy.width,355/trophy.height);
-    ctx.imageSmoothingEnabled=false;
-    ctx.drawImage(trophy,540-trophy.width*scale/2,1430,trophy.width*scale,trophy.height*scale);
-  } catch {
-    ctx.strokeStyle='#f2cd88';ctx.lineWidth=23;
-    ctx.beginPath();ctx.roundRect(440,1450,200,200,50);ctx.stroke();
-    ctx.beginPath();ctx.arc(540,1550,44,0,Math.PI*2);ctx.stroke();
-    ctx.fillStyle='#f2cd88';ctx.beginPath();ctx.arc(600,1490,14,0,Math.PI*2);ctx.fill();
-  }
-  if(show.demo){ctx.fillStyle='#f3d59d';storyText(ctx,'FICTIONAL DEMO','bold 22px system-ui',1825,24);}
-  const link=document.createElement('a');
-  link.download='finstawards-'+p.handle+'-'+(index+1)+'.png';
-  link.href=canvas.toDataURL('image/png');
-  document.body.append(link);
-  link.click();
-  link.remove();
-}
 app.addEventListener('submit',async e=>{
   e.preventDefault();
   const form=e.target;
@@ -566,11 +469,8 @@ app.addEventListener('click',async e=>{
     }
   } else if(action==='share'||action==='save-all'){
     await shareResults(action==='share')
-  } else if(action==='download'){
-    target.disabled=true;
-    try{await download(Number(id));}catch{notify('Could not create the Story card. Try downloading it again.');}
-    finally{target.disabled=false;}
-  }
+  } else if(action==='download')download(id)
+  else if(action==='preview-story')previewStory(id)
 });
 app.addEventListener('wheel',e=>{
   if(view==='winner'&&!advanceLocked&&e.deltaY>30){

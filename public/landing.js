@@ -1,5 +1,5 @@
 // Use the approved typeface as a coverage mask, with a separate grid for small type.
-const renderLandingBrand = (() => {
+const goldType = (() => {
   const palette = ['#784021','#985422','#ba7938','#d5984a','#ebaf5a','#f7ca79','#ffe3a0','#fff2c3','#fff9df'];
   function goldType(small) {
     const em = small ? 16 : 48;
@@ -35,6 +35,9 @@ const renderLandingBrand = (() => {
     canvas.setAttribute('aria-hidden','true');
     return canvas;
   }
+  return goldType;
+})();
+const renderLandingBrand = (() => {
   const nav=document.querySelector('.mast .gold');
   let customLogo
   let stopFlashes
