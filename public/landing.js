@@ -130,7 +130,7 @@ function landingPage(host){
       <button class="fa-primary">Continue &nbsp; →</button></form>
       ${host?button('discard','Clear private draft'):''}${note}`)}
   ${panel('awards','The awards','<p>Choose from these six awards or write your own.</p><ol>'+categories.map(([title])=>'<li>'+title+'</li>').join('')+'</ol>')}
-  ${panel('privacy','Privacy','<p>Your ceremony draft stays in this browser tab. Screenshots and recordings are processed on your device. You can save approved profiles in your browser and clear them in the import dialog.</p><p>Account lookups send the username to the local server. If configured, the server can check eligible profiles with Instagram. Sharing results is up to you.</p>')}
+  ${panel('privacy','Privacy','<p>Your ceremony draft stays in this browser tab. Screenshots and recordings are processed on your device. You can save approved profiles in your browser and clear them in the import dialog.</p><p>Vercel Web Analytics counts visits and page views on the hosted site. Your photos, nominees and award choices stay out of analytics.</p><p>Account lookups send the username to the server. If configured, the server can check eligible profiles with Instagram. Sharing results is up to you.</p>')}
   ${panel('faq','FAQ','<h3>Who can I nominate?</h3><p>Add friends manually or import a list. Choose one to four nominees per award. Friends can appear in several categories.</p><h3>Who picks the winners?</h3><p>You choose a winner for each award and can write a personal caption before the show.</p><h3>What does the sample show include?</h3><p>Watch a complete ceremony with fictional profiles and stats.</p>')}`
 }
 
