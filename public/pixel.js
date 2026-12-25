@@ -161,6 +161,8 @@ const blend=(a,b,t)=>a+(b-a)*t;
 const presenterLooks=wardrobe.length;
 const envelopeDuration=3.35;
 const winnerHold=1.55;
+const audienceFinish=11.1;
+const spotlightTiming={fade:450,hold:3000}; // milliseconds
 const ovationDuration=5.1;
 // The same authored takes drive the inspection lab and the demo inserts.
 const sidewaysGuests=[
@@ -1517,7 +1519,7 @@ function paintShow(phase,look,reduceMotion,onFinish,recovery) {
   const title=loading?canvas.parentElement.querySelector('.opening-title'):null;
   if(title)title.style.animationPlayState='paused';
   let prepared=!loading,painted=false;
-  let lastFrame=-Infinity,settled=false;
+  let lastFrame=-Infinity;
   function draw(now){
     if(roomGeneration!==generation||!canvas.isConnected)return;
     const ratio=canvas.clientWidth/Math.max(1,canvas.clientHeight);
@@ -1543,10 +1545,11 @@ function paintShow(phase,look,reduceMotion,onFinish,recovery) {
       requestAnimationFrame(draw);return;
     }
     const seconds=Math.max(0,now-start)/1000;
-    if(settled&&!resized){requestAnimationFrame(draw);return;}
-    settled=phase==='winner'&&!reduceMotion&&seconds>winnerHold+11.1;
+
     const progress=phase==='intro'?(reduceMotion?0:Math.min(seconds/5,1)):1;
     drawAuditorium(canvas,progress,phase,look,reduceMotion?5:seconds,reduceMotion,recovery?{recovery:true,section,originalTable:location.search.includes("originalTable=1")}:null);
+    // Hold the last rendered frame underneath the composited portrait.
+    if(phase==='winner'&&seconds>=winnerHold+audienceFinish){onFinish();return;}
     if(phase==='intro'&&!reduceMotion&&progress===1){onFinish();return;}
     requestAnimationFrame(draw);
   }

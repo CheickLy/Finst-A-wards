@@ -127,3 +127,38 @@ button:focus-visible{outline-offset:4px}
 .story-preview img{display:block;max-height:calc(94dvh - 104px);max-width:85vw;margin:auto}
 .story-preview .row{justify-content:center;margin-top:10px}
 .recap [data-action^="preview-story"]{margin:0 6px 6px 0}
+
+/* Post-applause portrait, composited over the final auditorium frame. */
+.winner-spotlight {
+  position:absolute; inset:0; z-index:20; overflow:hidden; container-type:size;
+  background:#230d17; opacity:0; pointer-events:none;
+}
+.winner-spotlight > :is(img,canvas) {
+  position:absolute; left:0; top:0; width:100%; height:100%;
+  object-fit:cover; object-position:50% 30%; image-rendering:auto;
+}
+.winner-spotlight.empty-profile {background:#696460}
+.winner-spotlight.empty-profile img {object-fit:contain}
+.winner-spotlight::before,.winner-spotlight::after {
+  content:""; position:absolute; inset:0; z-index:1;
+}
+.winner-spotlight::before {
+  background:linear-gradient(0deg,#170911 0%,rgba(30,8,19,.91) 15%,rgba(43,11,25,.57) 32%,transparent 59%);
+}
+.winner-spotlight::after {
+  border:clamp(1px,.28cqh,2px) solid;
+  border-image:linear-gradient(130deg,#fff0ba,#b18045 32%,#f3d391 70%,#a97442) 1;
+}
+.spotlight-caption {
+  position:absolute; z-index:2; bottom:5.4%; inset-inline:5%;
+  text-align:center; overflow-wrap:anywhere; text-wrap:balance;
+}
+.spotlight-caption strong {
+  display:block; font:600 min(6.7cqw,9.6cqh)/1.12 "Lobby Bodoni",serif;
+  color:#fff8eb; letter-spacing:-.028em;
+}
+.spotlight-caption span {
+  display:block; margin-top:1.2cqh; font:500 min(3.7cqw,4.9cqh)/1.2 "Lobby DM",sans-serif;
+  color:#ecc686;
+}
+.long-name .spotlight-caption strong {font-size:min(5.3cqw,6.6cqh)}

@@ -44,7 +44,7 @@ function schedulePreview(){
   clearTimeout(previewTimer);
   if(!previewMode||!show?.demo)return;
   const cue={category:['nominees',2650],nominees:['envelope',3300],
-    envelope:['reveal',4100],winner:['next',13500]}[view];
+    envelope:['reveal',4100]}[view];
   if(cue)previewTimer=setTimeout(()=>app.querySelector('[data-action="'+cue[0]+'"]')?.click(),cue[1]);
 }
 const wardrobeKey = 'finstawards-wardrobe-v2';
@@ -207,6 +207,71 @@ function ceremony() {
   }
   return '<section class="show '+(show.demo?'fiction':'personal')+'">'+controls()+scene+'</div><div class="show-actions">'+actions+'</div></section>';
 }
+let spotlight;
+function prepareSpotlight(person) {
+  const layer=document.createElement('div');
+  layer.className='winner-spotlight';
+  layer.innerHTML='<div class="spotlight-caption"><strong>'+safe(person.name||person.handle)+'</strong><span>@'+safe(person.handle)+'</span></div>';
+  const master=portraitFrames.get(person.handle)?.main;
+  // The LED still owns its canvas during the dissolve. Copy at native resolution once.
+  const photo=master?photoCanvas(master,Infinity):new Image();
+  if(!master){
+    photo.alt='';
+    photo.onerror=()=>{photo.onerror=null;photo.src=demoAvatar;};
+    photo.src=person.photo||demoAvatar;
+    photo.decode().catch(()=>{});
+  }
+  const crop=master&&portraitFor(show,person.handle);
+  if(crop){
+    const y=master.height>master.width&&crop.y===38&&crop.zoom===1?22:crop.y;
+    framePortrait(photo,{...crop,y});
+  }
+  else if(photo.src===demoAvatar) layer.classList.add('empty-profile');
+  if((person.name||person.handle).length>30)layer.classList.add('long-name');
+  layer.prepend(photo);
+  app.querySelector('.stage').append(layer);
+  return layer;
+}
+
+function finishShot(){
+  if(view==='intro')return go('category',false);
+  if(view!=='winner'||!spotlight)return;
+  const layer=spotlight;
+  const {fade,hold}=spotlightTiming;
+  const duration=fade+hold;
+  let animation=layer.animate([
+    {opacity:0,easing:'ease-in-out'}, {opacity:1,offset:fade/duration},
+    {opacity:1}
+  ],{duration,fill:'forwards'});
+  const visibility=()=>document.hidden?animation.pause():animation.play();
+  document.addEventListener('visibilitychange',visibility);
+  if(document.hidden)animation.pause();
+  const cleanup=()=>document.removeEventListener('visibilitychange',visibility);
+  animation.oncancel=cleanup;
+  animation.onfinish=()=>{
+    if(spotlight!==layer||!layer.isConnected)return cleanup();
+    const final=round===show.awards.length-1;
+    // Reveal the next live stage under the fade without flashing back to the crowd.
+    layer.style.opacity='1';
+    animation.oncancel=null;
+    animation.cancel();
+    if(!final){
+      nextAward();
+      app.querySelector('.stage').append(layer);
+      spotlight=layer;
+    }
+    animation=layer.animate([{opacity:1},{opacity:0}],{duration:fade,easing:'ease-in-out',fill:'forwards'});
+    animation.oncancel=cleanup;
+    animation.onfinish=()=>{
+      cleanup();
+      if(spotlight!==layer)return;
+      layer.remove();
+      spotlight=null;
+      if(final)nextAward();
+    };
+  };
+}
+
 function render(scroll=true) {
   document.documentElement.classList.toggle('reduce',reduce);
   app.innerHTML = view==='lobby'?lobby():view==='host'?hostView():view==='categories'?categoryView():view==='people'?peopleView():view==='winners'?winnerView():view==='review'?reviewView():ceremony();
@@ -229,8 +294,9 @@ function render(scroll=true) {
   if(ceremonyPhases.includes(view))app.dataset.wardrobe=String(show.presenterLook);
   else delete app.dataset.wardrobe;
   if(app.querySelector('#room')){
-    paintShow(view,show.presenterLook,reduce,()=>go('category',false),recoveryPresentation);
+    paintShow(view,show.presenterLook,reduce,finishShot,recoveryPresentation);
   }
+  if(view==='winner')spotlight=prepareSpotlight(show.people[show.awards[round].winner]);
   if(view==="recap")prepareStory(show);
   if (scroll) window.scrollTo(0,0);
 }
@@ -238,6 +304,10 @@ function go(next, scroll=true) {
   clearTimeout(introTimer);
   clearTimeout(holdTimer);
   clearTimeout(applauseTimer);
+  if(spotlight){
+    for(const animation of spotlight.getAnimations())animation.cancel();
+    spotlight=null;
+  }
   if (view==='host' && next!=='host' && hostPhotoUrl) {
     URL.revokeObjectURL(hostPhotoUrl);
     hostPhotoUrl='';
@@ -460,7 +530,7 @@ app.addEventListener('click',async e=>{
       if(reduce) introTimer=setTimeout(()=>go('category',false),1700);
       else introStarted=performance.now();
     }
-    if(app.querySelector('#room')) paintShow(view,show.presenterLook,reduce,()=>go('category',false),recoveryPresentation);
+    if(app.querySelector('#room')&&!(view==='winner'&&spotlight?.getAnimations().length)) paintShow(view,show.presenterLook,reduce,finishShot,recoveryPresentation);
     target.textContent='Reduced Motion '+(reduce?'On':'Off');
     target.setAttribute('aria-pressed',reduce);
     if(reduce&&view==='envelope'){
